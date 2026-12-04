@@ -1,6 +1,8 @@
 import traceback
 import flask as f
 import os
+import hmac
+import hashlib
 
 # workaround for git import errors
 os.environ["GIT_PYTHON_REFRESH"] = "quiet"
@@ -106,6 +108,18 @@ def result():
 @app.route("/update", methods=["POST"])
 def update():
     if f.request.method == "POST":
+        # verify GitHub webhook signature
+        secret = os.environ.get("WEBHOOK_SECRET")
+        if not secret:
+            return "webhook secret not configured", 500
+        expected = (
+            "sha256="
+            + hmac.new(secret.encode(), f.request.get_data(), hashlib.sha256).hexdigest()
+        )
+        signature = f.request.headers.get("X-Hub-Signature-256", "")
+        if not hmac.compare_digest(expected, signature):
+            return "", 403
+
         wd = os.getcwd()
         if wd.endswith("temper"):
             repo = git.Repo(".")
