@@ -156,7 +156,7 @@ def xen():
 
 @app.route("/test")
 def test():
-    return "hey5"
+    return "hey6"
 
 
 @app.errorhandler(500)
