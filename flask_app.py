@@ -121,6 +121,20 @@ def update():
     return "", 400
 
 
+ROBOTS_TXT = """\
+User-agent: *
+Disallow: /result
+Disallow: /search?
+Disallow: /update
+Disallow: /test
+"""
+
+
+@app.route("/robots.txt")
+def robots():
+    return f.Response(ROBOTS_TXT, mimetype="text/plain")
+
+
 @app.route("/xen")
 def xen():
     return '<img src="static/xen.png" width="550">'
